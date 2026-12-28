@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#EDF1EE" />
+<meta name="robots" content="noindex" />
+<title>Morgenkraft</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<style>
+  :root{--bg:#EDF1EE;--panel:#FFFFFF;--ink:#17262A;--muted:#50605F;--line:#CBD5D0;
+    --main:#1D5C5A;--work:#A83C1B;--rest:#1D5C5A;--trans:#805A0C;--soft:#DDE9E4;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.4;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  button,input{font-family:inherit;color:inherit;}
+  button{cursor:pointer;}
+  :focus-visible{outline:3px solid var(--trans);outline-offset:2px;}
+  .app{max-width:560px;margin:0 auto;min-height:100vh;}
+  .topbar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);
+    padding-top:env(safe-area-inset-top);}
+  .brand{display:flex;align-items:center;justify-content:space-between;padding:8px 16px 6px;}
+  .brand b{font-size:20px;}
+  .phase-btn{border:1px solid var(--main);background:var(--panel);color:var(--main);border-radius:999px;
+    font-size:16px;font-weight:700;padding:8px 14px;min-height:44px;}
+  .tabs{display:flex;gap:6px;padding:0 12px 10px;}
+  .tab{flex:1 1 0;min-width:0;border:1px solid var(--line);background:var(--panel);border-radius:12px;
+    font-size:18px;font-weight:700;padding:0 2px;min-height:48px;}
+  .tab.wide{flex:1.7 1 0;}
+  .tab.active{background:var(--ink);border-color:var(--ink);color:#fff;}
+  main{padding:14px 16px 40px;}
+  h1{font-size:28px;line-height:1.15;margin:4px 0;}
+  h2{font-size:20px;margin:26px 0 2px;}
+  .sub{color:var(--muted);margin:0 0 12px;}
+  .h2sub{color:var(--muted);margin:0 0 10px;font-size:17px;}
+  .hint{background:var(--soft);border-radius:12px;padding:12px 14px;margin:0 0 12px;}
+  .hint button{margin-top:10px;}
+  .now-sticky{position:sticky;top:var(--topbar-h,110px);z-index:9;background:var(--bg);padding:6px 0 10px;}
+  .now{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 14px;}
+  .now-row{display:flex;align-items:center;gap:12px;}
+  .now-text{flex:1;min-width:0;}
+  .now-pic{flex:0 0 auto;width:104px;}
+  .now-pic svg{width:100%;display:block;}
+  .now-label{font-size:21px;font-weight:800;line-height:1.2;}
+  .now-time{font-size:54px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;}
+  .now-sub{color:var(--muted);font-size:17px;min-height:24px;}
+  .now.work{border-color:var(--work);} .now.work .now-time{color:var(--work);}
+  .now.rest{border-color:var(--rest);} .now.rest .now-time{color:var(--rest);}
+  .now.change{border-color:var(--trans);} .now.change .now-time{color:var(--trans);}
+  .bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin:8px 0 10px;}
+  .bar i{display:block;height:100%;width:0;background:var(--main);}
+  .controls{display:flex;gap:8px;}
+  .btn{border:1px solid var(--line);background:var(--panel);border-radius:12px;font-size:18px;font-weight:700;
+    min-height:52px;padding:0 14px;}
+  .controls .btn{flex:1 1 0;min-width:0;padding:0 4px;}
+  .controls .btn.main{flex:1.6 1 0;}
+  .btn.main{background:var(--main);border-color:var(--main);color:#fff;}
+  .btn.full{width:100%;margin-top:22px;}
+  .btn:disabled{opacity:.45;}
+  .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;}
+  .ex{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;}
+  .ex.current{border-color:var(--work);box-shadow:0 0 0 1px var(--work) inset;}
+  .ex-top{display:flex;align-items:center;gap:10px;}
+  .ex-main{flex:1;min-width:0;}
+  .ex-name{font-weight:700;font-size:20px;line-height:1.25;}
+  .ex-reps{color:var(--muted);}
+  .kg{display:flex;align-items:center;gap:6px;color:var(--muted);flex:0 0 auto;}
+  .kg input{width:68px;height:48px;border:1px solid #7E8E8A;border-radius:10px;font-size:20px;font-weight:700;
+    text-align:center;background:#fff;color:var(--ink);}
+  details summary{list-style:none;color:var(--main);font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary::after{content:"▾";margin-left:6px;}
+  details[open] summary::after{content:"▴";}
+  .pics{display:flex;gap:8px;margin:2px 0 8px;}
+  .pics figure{margin:0;flex:1 1 0;max-width:210px;background:var(--bg);border-radius:12px;padding:6px;}
+  .pics svg{width:100%;display:block;}
+  .pics figcaption{text-align:center;color:var(--muted);font-size:16px;}
+  .cues{margin:0;padding-left:22px;} .cues li{margin-bottom:4px;}
+  .swap{border:none;background:none;color:var(--main);font-weight:700;font-size:18px;padding:0;min-height:44px;text-decoration:underline;}
+  .last{color:var(--muted);font-size:16px;margin-top:4px;}
+  .tipbox{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:8px;}
+  .tipbox .btn{margin-top:8px;}
+  .rate{display:flex;gap:8px;margin-top:10px;}
+  .rate .btn{flex:1 1 0;min-width:0;padding:0 4px;}
+  .rate .btn.on{background:var(--main);border-color:var(--main);color:#fff;}
+  .week{display:flex;gap:8px;margin:10px 0 18px;}
+  .week div{flex:1;text-align:center;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 0;font-weight:700;}
+  .week div.done{background:var(--main);border-color:var(--main);color:#fff;}
+  .log{display:flex;justify-content:space-between;gap:10px;}
+  .log button{border:none;background:none;color:var(--muted);text-decoration:underline;font-size:16px;min-height:44px;}
+  .backdrop{position:fixed;inset:0;z-index:50;background:rgba(23,38,42,.5);display:flex;align-items:flex-end;justify-content:center;}
+  .backdrop[hidden]{display:none;}
+  .sheet{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:18px 18px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));}
+  .sheet h2{margin:0 0 12px;}
+  .opt{display:block;width:100%;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:18px;}
+  .opt.active{border-color:var(--main);} .opt b{display:block;} .opt span{color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><b>Morgenkraft</b><button class="phase-btn" id="phase-btn" aria-haspopup="dialog"></button></div>
+    <nav class="tabs" id="tabs"></nav>
+  </header>
+  <main id="content"></main>
+</div>
+<div class="backdrop" id="sheet" hidden><div class="sheet" role="dialog" aria-label="Phase wählen">
+  <h2>Welche Phase?</h2><div id="sheet-list"></div>
+  <button class="btn" id="sheet-close" style="width:100%">Schließen</button>
+</div></div>
+
+<script>
+// ---------- Zeiten in Sekunden ----------
+var T = { a:45, b:60, change:15, rest:30, rebuild:45, blockRest:60, hold:20, holdRest:10 };
+
+var PHASES = [
+  { name:'Phase 1', weeks:'Woche 1–2', rounds:2, text:'2 Runden. Anstrengung 5–6 von 10.', impact:'fersen' },
+  { name:'Phase 2', weeks:'Woche 3–6', rounds:3, text:'3 Runden. Langsam auf 15 Wiederholungen steigern.', impact:'stampfen' },
+  { name:'Phase 3', weeks:'ab Woche 7', rounds:3, text:'3 Runden, schwerer. Anstrengung 7 von 10.', impact:'spruenge' }
+];
+var STD = ['10×','10–15×','8–10×'], SIDE = ['10× je Seite','10–12× je Seite','8–10× je Seite'];
+
+// ---------- Zeichnungen ----------
+// Jede Pose: h Kopf, t Rumpf, l Beine, a Arme, p Geräte. Das zweite Bein/der zweite Arm wird heller gezeichnet.
+var FLOOR = '<path class="f" d="M2 95H98"/>';
+function L(d){ return '<path class="g" d="' + d + '"/>'; }
+function C(d){ return '<path class="c" d="' + d + '"/>'; }
+var LEG = [[50,54],[51,73],[50,92],[58,92]];
+var SEAT = L('M34 65H60M36 28L39 62M47 65V94');
+var STAIR = '<path class="s" d="M54 94V82H76V70H98V94Z"/>';
+var POST = L('M82 30V94');
+var PICS = {
+  latzug:[
+    {h:[47,22],t:[[46,35],[47,60]],l:[[[47,60],[66,62],[66,90],[74,90]]],a:[[[46,35],[55,23],[58,9]]],p:L('M34 65H58M46 65V94M50 9H68')+C('M59 -5V9')},
+    {h:[45,22],t:[[44,35],[47,60]],l:[[[47,60],[66,62],[66,90],[74,90]]],a:[[[44,35],[48,50],[59,37]]],p:L('M34 65H58M46 65V94M51 37H69')+C('M60 -5V37')}],
+  kniebeuge:[
+    {h:[50,15],t:[[50,28],[50,54]],l:[LEG],a:[[[50,28],[60,34],[70,32]]]},
+    {h:[56,31],t:[[50,43],[35,65]],l:[[[35,65],[60,70],[50,92],[58,92]]],a:[[[50,43],[62,47],[74,44]]]}],
+  brustpresse:[
+    {h:[45,21],t:[[44,34],[46,60]],l:[[[46,60],[66,62],[66,90],[74,90]]],a:[[[44,34],[43,47],[56,40]]],p:SEAT+L('M57 32V48')},
+    {h:[45,21],t:[[44,34],[46,60]],l:[[[46,60],[66,62],[66,90],[74,90]]],a:[[[44,34],[58,38],[73,38]]],p:SEAT+L('M74 30V46')}],
+  beinhinten:[
+    {h:[52,15],t:[[52,28],[50,54]],l:[LEG,[[50,54],[48,73],[46,92],[54,92]]],a:[[[52,28],[64,40],[80,40]]],p:POST+C('M46 90L82 91')},
+    {h:[55,16],t:[[54,29],[50,54]],l:[LEG,[[50,54],[37,69],[24,83],[28,89]]],a:[[[54,29],[65,40],[80,40]]],p:POST+C('M24 83L82 91')}],
+  rudern:[
+    {h:[46,15],t:[[46,28],[45,54]],l:[[[45,54],[48,73],[46,92],[54,92]]],a:[[[46,28],[58,40],[70,50]]],p:L('M94 60V94')+C('M70 50L94 88')},
+    {h:[45,15],t:[[45,28],[45,54]],l:[[[45,54],[48,73],[46,92],[54,92]]],a:[[[45,28],[31,43],[50,48]]],p:L('M94 60V94')+C('M50 48L94 88')}],
+  treppe:[
+    {h:[46,14],t:[[45,27],[42,54]],l:[[[42,54],[60,63],[62,81],[70,81]],[[42,54],[41,73],[38,92],[46,92]]],a:[[[45,27],[56,38],[68,37]]],p:STAIR+L('M44 50L98 24')},
+    {h:[64,4],t:[[64,17],[63,43]],l:[[[63,43],[65,62],[63,81],[71,81]],[[63,43],[58,62],[55,81]]],a:[[[64,17],[70,30],[80,33]]],p:STAIR+L('M44 50L98 24')}],
+  hueftbeuge:[
+    {h:[50,15],t:[[50,28],[50,54]],l:[LEG],a:[[[50,28],[52,42],[55,55]]]},
+    {h:[73,33],t:[[61,38],[34,53]],l:[[[34,53],[47,72],[50,92],[58,92]]],a:[[[61,38],[61,52],[59,66]]]}],
+  beinseite:[
+    {h:[50,15],t:[[50,28],[50,54]],l:[[[50,54],[46,73],[45,92]],[[50,54],[54,73],[55,92]]],a:[[[50,29],[37,38],[21,40]],[[50,29],[60,40],[56,52]]],p:L('M18 30V94')+C('M55 90L18 92')},
+    {h:[50,15],t:[[50,28],[50,54]],l:[[[50,54],[48,73],[47,92]],[[50,54],[63,69],[76,83]]],a:[[[50,29],[37,38],[21,40]],[[50,29],[60,40],[56,52]]],p:L('M18 30V94')+C('M76 83L18 92')}],
+  ausfall:[
+    {h:[48,17],t:[[48,30],[48,56]],l:[[[48,56],[61,73],[64,92],[72,92]],[[48,56],[38,74],[26,88],[30,93]]],a:[[[48,30],[62,42],[80,44]]],p:POST},
+    {h:[47,31],t:[[47,44],[47,69]],l:[[[47,69],[66,71],[64,92],[72,92]],[[47,69],[41,89],[20,87],[22,93]]],a:[[[47,44],[62,50],[80,48]]],p:POST}],
+  liegestuetz:[
+    {h:[64,30],t:[[57,41],[38,65]],l:[[[38,65],[27,79],[16,92],[23,94]]],a:[[[57,41],[67,46],[77,50]]],p:L('M72 52H98M78 52V94')},
+    {h:[75,34],t:[[67,44],[43,66]],l:[[[43,66],[29,79],[16,92],[23,94]]],a:[[[67,44],[61,57],[77,50]]],p:L('M72 52H98M78 52V94')}],
+  bruecke:[
+    {h:[13,86],t:[[25,89],[50,89]],l:[[[50,89],[66,66],[74,92],[82,92]]],a:[[[25,89],[36,92],[47,93]]]},
+    {h:[13,86],t:[[25,88],[49,70]],l:[[[49,70],[70,62],[74,92],[82,92]]],a:[[[25,88],[36,92],[47,93]]]}],
+  fersenheben:[
+    {h:[50,15],t:[[50,28],[50,54]],l:[LEG],a:[[[50,28],[62,41],[80,42]]],p:POST},
+    {h:[52,7],t:[[52,20],[52,46]],l:[[[52,46],[53,65],[52,83],[58,92]]],a:[[[52,20],[63,37],[80,40]]],p:POST}],
+  stuetz:[{h:[17,65],t:[[29,70],[55,77]],l:[[[55,77],[72,82],[88,87],[89,93]]],a:[[[29,70],[29,92],[16,92]]]}],
+  crunch:[
+    {h:[46,21],t:[[45,34],[47,60]],l:[[[47,60],[66,62],[66,90],[74,90]]],a:[[[45,34],[56,38],[54,24]]],p:L('M34 65H58M46 65V94')+C('M44 -5L54 24')},
+    {h:[58,26],t:[[53,37],[47,60]],l:[[[47,60],[66,62],[66,90],[74,90]]],a:[[[53,37],[64,43],[66,30]]],p:L('M34 65H58M46 65V94')+C('M44 -5L66 30')}],
+  linie:[{h:[50,15],t:[[50,28],[50,54]],l:[[[50,54],[57,73],[57,92],[66,92]],[[50,54],[49,74],[46,92],[55,92]]],a:[[[50,28],[62,38],[73,34]],[[50,28],[39,39],[28,37]]]}],
+  einbein:[{h:[50,15],t:[[50,28],[50,54]],l:[LEG,[[50,54],[66,62],[60,80],[67,82]]],a:[[[50,28],[42,42],[50,52]]],p:C('M38 2Q50 -5 62 2M58 -3L62 2L56 4')}],
+  vierfuessler:[
+    {h:[19,55],t:[[31,60],[64,60]],l:[[[64,60],[65,92],[84,92]]],a:[[[31,60],[31,76],[31,92]]]},
+    {h:[20,63],t:[[31,60],[64,60]],l:[[[64,60],[65,92],[84,92]],[[64,60],[81,59],[97,58]]],a:[[[31,60],[31,76],[31,92]],[[31,60],[17,51],[3,49]]]}],
+  bauchlage:[
+    {h:[19,86],t:[[31,89],[60,90]],l:[[[60,90],[78,91],[95,92]]],a:[[[31,89],[43,86],[56,86]]]},
+    {h:[19,74],t:[[31,81],[45,88],[60,90]],l:[[[60,90],[78,91],[95,92]]],a:[[[31,81],[43,80],[56,82]]]}],
+  seitstuetz:[
+    {h:[21,60],t:[[30,71],[52,90]],l:[[[52,90],[72,91],[90,92]]],a:[[[30,71],[30,92],[17,92]],[[30,71],[45,70],[52,84]]]},
+    {h:[17,57],t:[[28,66],[51,78]],l:[[[51,78],[72,90],[91,92]]],a:[[[28,66],[30,92],[17,92]],[[28,66],[44,62],[50,75]]]}],
+  wand:[
+    {h:[50,15],t:[[50,28],[50,54]],l:[[[50,54],[46,73],[45,92]],[[50,54],[54,73],[55,92]]],a:[[[50,28],[32,35],[30,18]],[[50,28],[68,35],[70,18]]],p:'<path class="s" d="M12 -5H88V95H12Z"/>'},
+    {h:[50,15],t:[[50,28],[50,54]],l:[[[50,54],[46,73],[45,92]],[[50,54],[54,73],[55,92]]],a:[[[50,28],[35,15],[38,-3]],[[50,28],[65,15],[62,-3]]],p:'<path class="s" d="M12 -5H88V95H12Z"/>'}],
+  kinn:[
+    {r:15,h:[64,29],t:[[44,58],[44,94]],l:[],a:[[[44,58],[58,46]]],nofloor:1},
+    {r:15,h:[48,27],t:[[44,58],[44,94]],l:[],a:[[[44,58],[46,44]]],p:C('M88 27H70M75 22L70 27L75 32'),nofloor:1}],
+  tuer:[
+    {h:[47,15],t:[[47,28],[47,54]],l:[[[47,54],[56,73],[58,92],[66,92]],[[47,54],[43,74],[36,92],[44,92]]],a:[[[47,28],[36,31],[35,15]]],p:L('M31 -5V94')},
+    {h:[57,15],t:[[56,28],[54,54]],l:[[[54,54],[63,71],[60,92],[68,92]],[[54,54],[46,74],[36,92],[44,92]]],a:[[[56,28],[37,31],[35,15]]],p:L('M31 -5V94')}],
+  stampfen:[
+    {h:[50,15],t:[[50,28],[50,54]],l:[LEG,[[50,54],[67,60],[63,78],[71,78]]],a:[[[50,28],[62,41],[80,42]]],p:POST},
+    {h:[50,15],t:[[50,28],[50,54]],l:[LEG,[[50,54],[59,73],[60,92],[68,92]]],a:[[[50,28],[62,41],[80,42]]],p:POST+C('M62 84L72 80M70 87H78')}],
+  spruenge:[
+    {h:[53,23],t:[[50,35],[43,59]],l:[[[43,59],[58,74],[50,92],[58,92]]],a:[[[50,35],[42,48],[34,54]]]},
+    {h:[50,6],t:[[50,19],[50,45]],l:[[[50,45],[53,63],[50,80],[57,86]]],a:[[[50,19],[60,30],[70,28]]],p:C('M40 93V87M50 93V89M60 93V87')}],
+  marsch:[{h:[50,15],t:[[50,28],[50,54]],l:[LEG,[[50,54],[67,58],[64,77],[72,77]]],a:[[[50,28],[42,42],[54,46]],[[50,28],[60,40],[68,30]]]}],
+  schulter:[{h:[50,15],t:[[50,28],[50,54]],l:[[[50,54],[46,73],[45,92]],[[50,54],[54,73],[55,92]]],a:[[[50,29],[38,42],[37,56]],[[50,29],[62,42],[63,56]]],p:C('M24 30A8 8 0 1 1 32 38M36 34L31 38L35 42M76 30A8 8 0 1 0 68 38M64 34L69 38L65 42')}]
+};
+PICS.fersen = [PICS.fersenheben[1], PICS.fersenheben[0]];
+
+function pts(a){ return a.map(function(p){ return p.join(','); }).join(' '); }
+function pic(pose){
+  function limbs(arr){ return (arr||[]).map(function(x,i){ return '<polyline points="'+pts(x)+'" stroke="'+(i?'#6E9A95':'#1D5C5A')+'"/>'; }).reverse().join(''); }
+  return '<svg viewBox="0 -8 100 105" aria-hidden="true"><style>.f{stroke:#A9B8B2;stroke-width:1.5;fill:none}.g{stroke:#8A9692;stroke-width:3;fill:none;stroke-linecap:round}.c{stroke:#A83C1B;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}.s{fill:#D3DDD8}</style>' +
+    (pose.nofloor?'':FLOOR) + (pose.p||'') +
+    '<g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">' + limbs(pose.l) +
+    '<polyline points="'+pts(pose.t)+'" stroke="#1D5C5A" stroke-width="8"/>' + limbs(pose.a) + '</g>' +
+    '<circle cx="'+pose.h[0]+'" cy="'+pose.h[1]+'" r="'+(pose.r||7.5)+'" fill="#1D5C5A"/></svg>';
+}
+
+// ---------- Übungen ----------
+// kg:true zeigt das Gewichtsfeld. reps: ein Text oder je einer pro Phase.
+var EX = {
+  marsch:{n:'Marschieren', reps:'40 Sekunden', c:['Auf der Stelle gehen, Knie locker anheben.','Arme schwingen mit.']},
+  schulter:{n:'Schulterkreisen', reps:'40 Sekunden', c:['Große, ruhige Kreise nach hinten.','Nacken bleibt locker.']},
+  leichteKnie:{n:'Leichte Kniebeugen', pic:'kniebeuge', reps:'8× ohne Gewicht', c:['Nur so tief, wie es angenehm ist.']},
+  latzug:{n:'Latzug zur Brust', reps:STD, kg:true, c:['Brust raus, Rücken lang.','Stange vor dem Gesicht zum Schlüsselbein ziehen, nie in den Nacken.','Langsam wieder hochlassen.']},
+  kniebeuge:{n:'Langsame Kniebeuge', reps:STD, kg:true, free:true, c:['3 Sekunden runter, Po nach hinten.','Ganzer Fuß bleibt am Boden.','Zu leicht? Unten 2 Sekunden halten.']},
+  brustpresse:{n:'Brustpresse', reps:STD, kg:true, c:['Rücken an der Lehne, Schultern tief.','Beim Drücken ausatmen.','Ruhig zurück, nicht fallen lassen.']},
+  beinhinten:{n:'Bein nach hinten am Seil', reps:SIDE, kg:true, c:['Fußschlaufe anlegen und gut festhalten.','Bein nach hinten führen, Po anspannen.','Kein Hohlkreuz, Oberkörper bleibt ruhig.']},
+  rudern:{n:'Rudern zum Bauch', reps:STD, kg:true, c:['Unterer Seilzug, aufrecht stehen.','Griff zum Bauch ziehen, nicht hoch zum Kinn.','Schulterblätter zusammen, kurz halten.']},
+  treppe:{n:'Treppenstufe hochsteigen', reps:['8× je Seite','8–12× je Seite','10–12× je Seite'], c:['Unterste Stufe, eine Hand am Geländer.','Ganzen Fuß auf die Stufe stellen.','Hochdrücken, langsam rückwärts absteigen.']},
+  hueftbeuge:{n:'Hüftbeuge', reps:STD, kg:true, free:true, c:['Knie leicht gebeugt, Po weit nach hinten.','Rücken bleibt gerade.','Zum Aufrichten Po anspannen.']},
+  beinseite:{n:'Bein zur Seite am Seil', reps:SIDE, kg:true, c:['Fußschlaufe am äußeren Bein, festhalten.','Bein zur Seite führen, Zehen nach vorn.','Oberkörper bleibt aufrecht.']},
+  ausfall:{n:'Ausfallschritt', reps:['8× je Seite','8–12× je Seite','8–10× je Seite'], kg:true, free:true, c:['Großer Schritt, eine Hand hält sich fest.','Senkrecht absenken und wieder hoch.','Erst eine Seite, dann die andere.']},
+  liegestuetz:{n:'Liegestütz an der Arbeitsplatte', reps:['8–10×','10–15×','8–10×, Füße weiter weg'], c:['Körper bleibt eine gerade Linie.','Brust zur Kante, Ellbogen schräg nach hinten.','Rutschfeste Schuhe tragen.']},
+  bruecke:{n:'Schulterbrücke', reps:['12×','12–15×','8–10×, langsam'], c:['Rückenlage auf der Matte, Füße aufgestellt.','Fersen drücken, Becken heben.','Oben 2 Sekunden halten.']},
+  fersenheben:{n:'Fersenheben', reps:'15×', c:['Festhalten, hoch auf die Zehenballen.','Langsam wieder absenken.']},
+  stuetz:{n:'Unterarmstütz', reps:'2 × 20 Sekunden', c:['Ellbogen unter den Schultern.','Körper gerade, Bauch fest, weiteratmen.','Zu schwer? Knie ablegen.']},
+  crunch:{n:'Leichte Crunches', reps:'2 × 20 Sekunden, etwa 5×', kg:true, c:['Wenig Gewicht, langsam bewegen.','Nur ein kleines Stück nach vorn.','Rücken nicht stark einrollen.']},
+  linie:{n:'Auf einer Linie gehen', reps:'40 Sekunden', c:['Ferse direkt an die Zehen setzen.','Wand in Reichweite, Blick nach vorn.']},
+  einbein:{n:'Einbeinstand mit Kopfdrehen', reps:'20 Sekunden je Seite', half:1, c:['Halt in Reichweite.','Kopf langsam nach links und rechts drehen.']},
+  vierfuessler:{n:'Vierfüßler, Arm und Bein strecken', reps:'40 Sekunden im Wechsel', c:['Arm und Gegenbein lang strecken.','Becken bleibt ruhig.']},
+  bauchlage:{n:'Bauchlage, Brustbein anheben', reps:'40 Sekunden', c:['Nur wenig anheben, 3 Sekunden halten.','Blick zum Boden, Nacken lang.']},
+  seitstuetz:{n:'Seitstütz auf den Knien', reps:'20 Sekunden je Seite', half:1, c:['Ellbogen unter der Schulter.','Becken heben, Linie von Schulter bis Knie.']},
+  wand:{n:'Arme an der Wand hochschieben', reps:'40 Sekunden', c:['Rücken an der Wand, Arme gleiten hoch und runter.','Rippen unten lassen, kein Hohlkreuz.']},
+  kinn:{n:'Kinn zurückziehen', reps:'40 Sekunden', c:['Kinn sanft gerade nach hinten schieben.','3 Sekunden halten, dann lösen.']},
+  tuer:{n:'Brustdehnung im Türrahmen', reps:'20 Sekunden je Seite', half:1, c:['Unterarm an den Rahmen legen.','Körper langsam nach vorn, leichter Zug, kein Schmerz.']},
+  fersen:{n:'Auf die Fersen fallen lassen', reps:'2 × 10', c:['Feste Schuhe, Halt in der Nähe.','Auf die Zehen, dann auf die Fersen fallen lassen.','Knie bleiben leicht gebeugt.']},
+  stampfen:{n:'Kräftig stampfen', reps:'3 × 10', c:['Feste Schuhe, Halt in der Nähe.','Abwechselnd links und rechts stampfen.']},
+  spruenge:{n:'Kleine Sprünge', reps:'Langsam auf 5 × 10 steigern', c:['Feste Schuhe, Halt in der Nähe.','Nur wenige Zentimeter hoch.','Weich mit gebeugten Knien landen.']}
+};
+
+var BAL = ['linie','einbein','vierfuessler','bauchlage','seitstuetz','wand','kinn','tuer'];
+var DAYS = [
+  { id:'mo', tab:'Mo', name:'Montag', title:'Kraft 1', b1:['latzug','kniebeuge'], b2:['brustpresse','beinhinten'], p1:'An der Kraftstation', p2:'An der Kraftstation' },
+  { id:'di', tab:'Di', name:'Dienstag', title:'Gleichgewicht und Haltung', bal:BAL },
+  { id:'mi', tab:'Mi', name:'Mittwoch', title:'Kraft 2', b1:['treppe','hueftbeuge'], b2:['rudern','beinseite'], p1:'An der Treppe', p2:'An der Kraftstation' },
+  { id:'do', tab:'Do', name:'Donnerstag', title:'Gleichgewicht und Haltung', bal:BAL },
+  { id:'fr', tab:'Fr', name:'Freitag', title:'Kraft 3', b1:['rudern','ausfall'], b2:['liegestuetz','bruecke'], p1:'An der Kraftstation', p2:'Arbeitsplatte, dann Matte' }
+];
+
+// ---------- Speicher (nur auf diesem Gerät) ----------
+var KEY = 'morgenkraft.v1';
+var S = { phase:0, kg:{}, log:[], core:'stuetz' };
+try{ var raw = JSON.parse(localStorage.getItem(KEY)); if(raw) for(var k in S) if(raw[k] !== undefined) S[k] = raw[k]; }catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+// ---------- Hilfen ----------
+function el(id){ return document.getElementById(id); }
+function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function mmss(s){ return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+function iso(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function fromIso(s){ var p = s.split('-'); return new Date(+p[0], p[1]-1, +p[2]); }
+function monday(d){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay()+6)%7); return x; }
+function reps(id){ var r = EX[id].reps; return Array.isArray(r) ? r[S.phase] : r; }
+function posesOf(id){ return PICS[EX[id].pic || id]; }
+function weekNo(){
+  if(!S.log.length) return 1;
+  var first = S.log.map(function(l){ return l.date; }).sort()[0];
+  return Math.round((monday(new Date()) - monday(fromIso(first))) / 6048e5) + 1;
+}
+
+// ---------- Gewicht und Steigerung ----------
+var RATES = { leicht:'Leicht', passt:'Passt', schwer:'Schwer' };
+function num(t){ var n = parseFloat(String(t||'').replace(',','.')); return n > 0 ? n : 0; }
+function kgText(n){ return String(n).replace('.',','); }
+// Stufen der Kraftstation: 2,5 – 5 – 10 – 15 … Freie Gewichte in 1-kg-Schritten.
+function nextKg(id, kg, dir){
+  if(EX[id].free) return Math.max(0, kg + dir);
+  if(dir > 0) return kg < 2.5 ? 2.5 : (Math.floor(kg/5) + 1) * 5;
+  return kg <= 2.5 ? 0 : kg <= 5 ? 2.5 : (Math.ceil(kg/5) - 1) * 5;
+}
+function past(id){ return S.log.filter(function(l){ return l.kg && l.kg[id]; }).sort(function(a,b){ return a.date<b.date?-1:a.date>b.date?1:0; }).reverse(); }
+// Zweimal hintereinander "leicht" beim selben Gewicht: rauf. Zuletzt "schwer": runter.
+function advice(id){
+  if(id==='crunch') return null;
+  var kg = num(S.kg[id]), h = past(id).filter(function(l){ return l.rate && l.rate[id]; });
+  if(!kg || !h.length || num(h[0].kg[id]) !== kg) return null;
+  if(h[0].rate[id]==='schwer'){
+    var d = nextKg(id, kg, -1);
+    return d ? { kg:d, text:'Letztes Mal war es schwer. Nimm heute lieber '+kgText(d)+' kg.' } : { text:'Letztes Mal war es schwer. Mach heute weniger Wiederholungen.' };
+  }
+  if(h[1] && h[0].rate[id]==='leicht' && h[1].rate[id]==='leicht' && num(h[1].kg[id])===kg){
+    var u = nextKg(id, kg, 1);
+    return { kg:u, text:'Zweimal leicht! Probier heute '+kgText(u)+' kg, dafür nur 8 Wiederholungen.' };
+  }
+  return null;
+}
+function adviceHtml(id){
+  var l = past(id)[0], a = advice(id), h = '';
+  if(l) h += '<div class="last">Letztes Mal: '+esc(l.kg[id])+' kg'+(l.rate && l.rate[id] ? ', '+RATES[l.rate[id]].toLowerCase() : '')+'</div>';
+  if(a) h += '<div class="tipbox">'+a.text+(a.kg ? '<br><button class="btn" data-take="'+id+'" data-val="'+kgText(a.kg)+'">'+kgText(a.kg)+' kg übernehmen</button>' : '')+'</div>';
+  return h;
+}
+function kgField(id){
+  return '<label class="kg"><input type="text" inputmode="decimal" maxlength="5" data-kg="'+id+'" value="'+esc(S.kg[id]||'')+'" placeholder="–" aria-label="Gewicht für '+esc(EX[id].n)+'" />kg</label>';
+}
+
+// ---------- Ablauf ----------
+function buildSteps(day){
+  var P = PHASES[S.phase], st = [];
+  function work(id, dur, note){
+    if(EX[id].half){
+      st.push({k:'work', id:id, dur:dur/2, note:'Erste Seite' + (note ? ' · ' + note : '')});
+      st.push({k:'work', id:id, dur:dur/2, note:'Zweite Seite' + (note ? ' · ' + note : '')});
+    } else st.push({k:'work', id:id, dur:dur, note:reps(id) + (note ? ' · ' + note : '')});
+  }
+  function pause(kind, label, dur, next){ st.push({k:kind, label:label, dur:dur, id:next, note:'Gleich: ' + EX[next].n}); }
+  ['marsch','schulter','leichteKnie'].forEach(function(id){ work(id, 40); });
+  var r, R = P.rounds;
+  if(day.bal){
+    pause('change', 'Bereit machen', 20, day.bal[0]);
+    for(r=1;r<=2;r++) day.bal.forEach(function(id,i){
+      work(id, 40, 'Runde ' + r + ' von 2');
+      var next = day.bal[i+1] || (r===1 ? day.bal[0] : P.impact);
+      pause('change', 'Wechsel', 20, next);
+    });
+    work(P.impact, 100);
+    return st;
+  }
+  var a = day.b1[0], b = day.b1[1], c = day.b2[0], d = day.b2[1];
+  pause('change', 'Bereit machen', 20, a);
+  for(r=1;r<=R;r++){                       // Block 1: im Wechsel
+    work(a, T.a, 'Runde ' + r + ' von ' + R);
+    pause('change', 'Wechsel', T.change, b);
+    work(b, T.b, 'Runde ' + r + ' von ' + R);
+    if(r<R) pause('rest', 'Pause', T.rest, a);
+  }
+  pause('rest', 'Umbauen und Pause', T.blockRest, c);
+  [[c,T.a],[d,T.b]].forEach(function(x, i){ // Block 2: nacheinander, damit nur einmal umgebaut wird
+    for(var s=1;s<=R;s++){
+      work(x[0], x[1], 'Satz ' + s + ' von ' + R);
+      if(s<R) pause('rest', 'Pause', T.rest, x[0]);
+    }
+    if(i===0) pause('change', 'Umbauen', T.rebuild, d);
+  });
+  pause('change', 'Wechsel', T.change, 'fersenheben');
+  work('fersenheben', T.a);
+  pause('change', 'Wechsel', T.change + (S.core==='crunch' ? 15 : 0), S.core);
+  st.push({k:'work', id:S.core, dur:T.hold, note:'1 von 2'});
+  pause('rest', 'Kurze Pause', T.holdRest, S.core);
+  st.push({k:'work', id:S.core, dur:T.hold, note:'2 von 2'});
+  return st;
+}
+
+// ---------- Ton, Vibration, Bildschirm ----------
+var audio = null, lock = null;
+function ensureAudio(){ try{ var C = window.AudioContext || window.webkitAudioContext; if(!audio) audio = new C(); if(audio.state==='suspended') audio.resume(); }catch(e){} }
+function beep(f, ms){
+  if(!audio) return;
+  try{
+    var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+    o.frequency.value = f; g.gain.setValueAtTime(.001,t); g.gain.exponentialRampToValueAtTime(.3,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+ms/1000);
+    o.connect(g); g.connect(audio.destination); o.start(); o.stop(t+ms/1000+.02);
+  }catch(e){}
+}
+function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+function keepAwake(on){
+  try{
+    if(on && navigator.wakeLock && !lock) navigator.wakeLock.request('screen').then(function(l){
+      lock = l; l.addEventListener('release', function(){ lock = null; });
+      if(!tm || !tm.running) l.release();
+    }).catch(function(){});
+    if(!on && lock) lock.release();
+  }catch(e){}
+}
+
+// ---------- Timer ----------
+var tm = null, day = null;
+function resetTimer(){
+  if(tm) clearInterval(tm.iv);
+  keepAwake(false);
+  tm = { steps:buildSteps(day), i:0, running:false, done:false };
+  tm.left = tm.steps[0].dur;
+  drawNow();
+}
+function started(){ return !!tm && !tm.done && (tm.running || tm.i > 0 || tm.left < tm.steps[0].dur); }
+function play(){
+  ensureAudio(); tm.running = true; tm.end = Date.now() + tm.left*1000; tm.iv = setInterval(tick, 200); keepAwake(true); drawNow();
+}
+function stop(){ clearInterval(tm.iv); tm.running = false; keepAwake(false); drawNow(); }
+function tick(){
+  var left = Math.max(0, Math.ceil((tm.end - Date.now())/1000));
+  if(left === tm.left) return;
+  tm.left = left;
+  if(left <= 0){ go(1); return; }
+  if(left <= 3 && tm.steps[tm.i].k !== 'work') beep(660, 90);
+  drawNow();
+}
+function go(dir){
+  if(tm.done) return;
+  if(dir < 0 && tm.i === 0) { tm.left = tm.steps[0].dur; }
+  else tm.i += dir;
+  if(tm.i >= tm.steps.length){ finish(); return; }
+  tm.left = tm.steps[tm.i].dur; tm.end = Date.now() + tm.left*1000;
+  if(tm.running){ if(tm.steps[tm.i].k==='work'){ beep(950,200); buzz(200); } else { beep(740,160); buzz(120); } }
+  drawNow();
+}
+function finish(){
+  clearInterval(tm.iv); tm.running = false; tm.done = true; tm.i = tm.steps.length - 1; tm.left = 0; keepAwake(false);
+  beep(1046, 350); buzz([200,100,200]);
+  record(); drawNow();
+}
+function dayWeights(){
+  var ids = day.bal ? [] : day.b1.concat(day.b2);
+  if(!day.bal && S.core==='crunch') ids = ids.concat('crunch');
+  return ids.filter(function(id){ return EX[id].kg; });
+}
+function record(){
+  var kg = {}, date = iso(new Date());
+  dayWeights().forEach(function(id){ if(num(S.kg[id])) kg[id] = S.kg[id]; });
+  S.log = S.log.filter(function(l){ return !(l.date===date && l.day===day.id); });
+  var entry = { date:date, day:day.id, phase:S.phase, kg:kg, rate:{} };
+  S.log.push(entry);
+  save();
+  if(!day.bal) return showRate(entry);
+  var b = el('done-btn'); if(b){ b.textContent = 'Im Verlauf gespeichert ✓'; b.disabled = true; }
+}
+function drawNow(){
+  if(!el('now')) return;
+  var s = tm.steps[tm.i], total = 0, past = 0;
+  tm.steps.forEach(function(x,i){ total += x.dur; if(i<tm.i) past += x.dur; });
+  past += s.dur - tm.left;
+  el('now').className = 'now ' + (tm.done ? '' : s.k);
+  el('now-label').textContent = tm.done ? 'Geschafft!' : s.k==='work' ? EX[s.id].n : s.label;
+  el('now-time').textContent = mmss(tm.left);
+  el('now-sub').textContent = tm.done ? 'Gut gemacht. Ist gespeichert.' : s.note;
+  var ps = posesOf(s.id), key = s.id;
+  if(el('now-pic').dataset.k !== key){ el('now-pic').dataset.k = key; el('now-pic').innerHTML = pic(ps[ps.length-1]); }
+  el('now-bar').style.width = (100*past/total) + '%';
+  var p = el('play');
+  p.textContent = tm.done ? 'Nochmal' : tm.running ? 'Pause' : started() ? 'Weiter' : 'Start';
+  el('back').disabled = tm.done; el('next').disabled = tm.done;
+  document.querySelectorAll('.ex').forEach(function(x){ x.classList.toggle('current', !tm.done && s.k==='work' && x.dataset.id===s.id); });
+}
+
+// ---------- Ansichten ----------
+var rating = null; // der Eintrag, der gerade bewertet wird
+function showRate(entry){
+  if(tm) clearInterval(tm.iv); tm = null; keepAwake(false); rating = entry;
+  // Freie Gewichte nur, wenn sie benutzt wurden; Crunches bleiben immer leicht.
+  var ids = dayWeights().filter(function(id){ return id!=='crunch' && (!EX[id].free || entry.kg[id]); });
+  var easy = S.phase < 2 ? '15 Wiederholungen wären locker gegangen (je Seite: 12).' : 'Am Ende wären noch 4 oder mehr gegangen.';
+  el('content').innerHTML = '<h1>Geschafft!</h1><p class="sub">Dein Training ist gespeichert. Wie waren die Gewichte?</p>' +
+    '<div class="hint"><b>Leicht:</b> '+easy+'<br><b>Passt:</b> anstrengend, aber sauber.<br><b>Schwer:</b> kaum geschafft oder unsauber.</div><ul class="list">' +
+    ids.map(function(id){
+      return '<li class="ex"><div class="ex-top"><div class="ex-main"><div class="ex-name">'+esc(EX[id].n)+'</div></div>'+kgField(id)+'</div><div class="rate">' +
+        Object.keys(RATES).map(function(k){ return '<button class="btn" aria-pressed="false" data-rate="'+k+'" data-id="'+id+'">'+RATES[k]+'</button>'; }).join('') + '</div></li>';
+    }).join('') + '</ul><button class="btn main full" id="rate-done">Fertig</button>';
+  el('rate-done').onclick = function(){ show('log'); };
+  window.scrollTo(0,0);
+}
+function exHtml(id, extra){
+  var e = EX[id], ps = posesOf(id);
+  return '<li class="ex" data-id="'+id+'"><div class="ex-top"><div class="ex-main"><div class="ex-name">'+esc(e.n)+'</div><div class="ex-reps">'+esc(reps(id))+'</div></div>' +
+    (e.kg ? kgField(id) : '') + '</div>' + (e.kg ? '<div data-advice="'+id+'">'+adviceHtml(id)+'</div>' : '') +
+    '<details><summary>So geht’s</summary><div class="pics">' + ps.map(function(p,i){
+      return '<figure>'+pic(p)+(ps.length>1?'<figcaption>'+(i+1)+'</figcaption>':'')+'</figure>'; }).join('') + '</div>' +
+    '<ul class="cues">'+e.c.map(function(c){ return '<li>'+esc(c)+'</li>'; }).join('')+'</ul></details>' + (extra||'') + '</li>';
+}
+function listHtml(title, sub, ids, extra){
+  return '<h2>'+title+'</h2><p class="h2sub">'+sub+'</p><ul class="list">'+ids.map(function(id){ return exHtml(id, extra); }).join('')+'</ul>';
+}
+function showDay(id){
+  day = DAYS.filter(function(d){ return d.id===id; })[0];
+  var P = PHASES[S.phase], secs = buildSteps(day).reduce(function(n,s){ return n+s.dur; },0);
+  var due = weekNo() >= 7 ? 2 : weekNo() >= 3 ? 1 : 0;
+  var h = '<h1>'+day.title+'</h1><p class="sub">'+day.name+' · ca. '+Math.round(secs/60)+' Minuten'+(day.bal ? '' : ' · '+P.rounds+' Runden')+'</p>';
+  if(due > S.phase) h += '<div class="hint">Du bist in Woche '+weekNo()+'. Fühlt sich alles gut an? Dann kannst du zu '+PHASES[S.phase+1].name+' wechseln.<br><button class="btn" id="phase-up">Phase ansehen</button></div>';
+  h += '<div class="now-sticky"><div class="now" id="now"><div class="now-row"><div class="now-text"><div class="now-label" id="now-label"></div><div class="now-time" id="now-time"></div></div><div class="now-pic" id="now-pic"></div></div><div class="now-sub" id="now-sub"></div>' +
+    '<div class="bar"><i id="now-bar"></i></div><div class="controls"><button class="btn" id="back">Zurück</button><button class="btn main" id="play"></button><button class="btn" id="next">Nächste</button></div></div></div>';
+  h += listHtml('Aufwärmen','2 Minuten',['marsch','schulter','leichteKnie']);
+  if(day.bal){
+    h += listHtml('Übungen','2 Runden, je 40 Sekunden',day.bal) + listHtml('Knochenreiz','Zum Schluss, mit kleinen Pausen',[P.impact]);
+  } else {
+    h += listHtml('Block 1', day.p1+' · beide im Wechsel', day.b1) + listHtml('Block 2', day.p2+' · nacheinander', day.b2);
+    h += listHtml('Abschluss','Waden und Rumpf',['fersenheben']) + '<ul class="list" style="margin-top:10px">'+exHtml(S.core,'<button class="swap" id="swap">Tauschen gegen '+(S.core==='stuetz'?'leichte Crunches':'Unterarmstütz')+'</button>')+'</ul>';
+    h += '<h2>Wann mehr Gewicht?</h2><p>Tippe nach dem Training an, wie schwer es war. Nach zweimal „leicht“ schlägt die App die nächste Stufe vor. Du entscheidest.</p>';
+  }
+  h += '<h2>Bitte stoppen</h2><p>Bei Schmerz, Schwindel oder wenn sich ein Arm schwer oder dick anfühlt. Vorher etwas trinken, langsam aufstehen, weiteratmen.</p>';
+  h += '<button class="btn full" id="done-btn">Ohne Timer geschafft</button>';
+  el('content').innerHTML = h;
+  el('play').onclick = function(){ if(tm.done) resetTimer(); else if(tm.running) stop(); else play(); };
+  el('next').onclick = function(){ go(1); };
+  el('back').onclick = function(){ go(-1); };
+  el('done-btn').onclick = record;
+  if(el('phase-up')) el('phase-up').onclick = openSheet;
+  if(el('swap')) el('swap').onclick = function(){
+    if(!mayLeave()) return;
+    S.core = S.core==='stuetz' ? 'crunch' : 'stuetz'; save(); var y = window.scrollY; show(day.id); window.scrollTo(0,y);
+  };
+  resetTimer();
+}
+function showLog(){
+  day = null;
+  var mon = monday(new Date()), h = '<h1>Verlauf</h1><p class="sub">Diese Woche</p><div class="week">';
+  DAYS.forEach(function(d,i){
+    var a = new Date(mon), end = new Date(mon); end.setDate(end.getDate()+7);
+    var ok = S.log.some(function(l){ var x = fromIso(l.date); return l.day===d.id && x>=a && x<end; });
+    h += '<div class="'+(ok?'done':'')+'">'+d.tab+(ok?' ✓':'')+'</div>';
+  });
+  h += '</div>';
+  if(!S.log.length) h += '<p>Noch nichts gespeichert. Nach dem ersten Training steht es hier.</p>';
+  else h += '<p class="sub">Trainings insgesamt: '+S.log.length+'</p><ul class="list">' + S.log.slice().sort(function(a,b){ return a.date<b.date?1:-1; }).map(function(l){
+    var d = DAYS.filter(function(x){ return x.id===l.day; })[0];
+    var w = Object.keys(l.kg||{}).map(function(k){ return esc(EX[k].n)+': '+esc(l.kg[k])+' kg'+(l.rate && l.rate[k] ? ' · '+RATES[l.rate[k]].toLowerCase() : ''); }).join('<br>');
+    return '<li class="ex"><div class="log"><div><div class="ex-name">'+fromIso(l.date).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long'})+'</div><div>'+d.title+'</div><div class="ex-reps">'+w+'</div></div><button data-del="'+l.date+'|'+l.day+'">Löschen</button></div></li>';
+  }).join('') + '</ul>';
+  h += '<p class="sub" style="margin-top:20px">Der Verlauf liegt nur auf diesem Gerät. Werden die Browserdaten gelöscht, ist er weg.</p>';
+  el('content').innerHTML = h;
+}
+function mayLeave(){ return !started() || window.confirm('Das laufende Training abbrechen?'); }
+function show(id){
+  if(tm) clearInterval(tm.iv); tm = null; rating = null; keepAwake(false);
+  document.querySelectorAll('.tab').forEach(function(t){ var on = t.dataset.t===id; t.classList.toggle('active', on); if(on) t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current'); });
+  if(id==='log') showLog(); else showDay(id);
+  window.scrollTo(0,0);
+}
+function openSheet(){
+  el('sheet-list').innerHTML = PHASES.map(function(p,i){ return '<button class="opt'+(i===S.phase?' active':'')+'" data-p="'+i+'"><b>'+p.name+' · '+p.weeks+(i===S.phase?' ✓':'')+'</b><span>'+p.text+'</span></button>'; }).join('');
+  el('sheet').hidden = false;
+}
+function closeSheet(){ el('sheet').hidden = true; }
+function drawPhase(){ el('phase-btn').textContent = PHASES[S.phase].name + ' ▾'; }
+
+// ---------- Start ----------
+el('tabs').innerHTML = DAYS.map(function(d){ return '<button class="tab" data-t="'+d.id+'" aria-label="'+d.name+'">'+d.tab+'</button>'; }).join('') + '<button class="tab wide" data-t="log">Verlauf</button>';
+el('tabs').onclick = function(e){ var t = e.target.closest('.tab'); if(t && mayLeave()) show(t.dataset.t); };
+el('phase-btn').onclick = openSheet;
+el('sheet-close').onclick = closeSheet;
+el('sheet').onclick = function(e){
+  if(e.target === el('sheet')) return closeSheet();
+  var o = e.target.closest('.opt'); if(!o) return;
+  if(+o.dataset.p !== S.phase){
+    if(!mayLeave()) return;
+    S.phase = +o.dataset.p; save(); drawPhase(); show(day ? day.id : 'log');
+  }
+  closeSheet();
+};
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeSheet(); });
+el('content').addEventListener('input', function(e){
+  var id = e.target.dataset.kg; if(!id) return;
+  S.kg[id] = e.target.value.replace(/[^0-9.,]/g,'').replace('.',',');
+  if(rating){ if(num(S.kg[id])) rating.kg[id] = S.kg[id]; else delete rating.kg[id]; }
+  save();
+  var box = document.querySelector('[data-advice="'+id+'"]'); if(box) box.innerHTML = adviceHtml(id);
+});
+el('content').addEventListener('click', function(e){
+  var t = e.target;
+  if(t.dataset.take){
+    S.kg[t.dataset.take] = t.dataset.val; save();
+    document.querySelector('[data-kg="'+t.dataset.take+'"]').value = t.dataset.val;
+    document.querySelector('[data-advice="'+t.dataset.take+'"]').innerHTML = adviceHtml(t.dataset.take);
+  }
+  if(t.dataset.rate && rating){
+    rating.rate[t.dataset.id] = t.dataset.rate; save();
+    t.parentNode.querySelectorAll('.btn').forEach(function(b){ var on = b===t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  }
+});
+el('content').addEventListener('click', function(e){
+  var d = e.target.dataset.del; if(!d || !window.confirm('Diesen Eintrag löschen?')) return;
+  S.log = S.log.filter(function(l){ return l.date+'|'+l.day !== d; }); save(); showLog();
+});
+// Wird die App verlassen, pausiert der Timer, damit nichts unbemerkt weiterläuft.
+document.addEventListener('visibilitychange', function(){ if(document.hidden && tm && tm.running) stop(); });
+function topH(){ document.documentElement.style.setProperty('--topbar-h', document.querySelector('.topbar').offsetHeight + 'px'); }
+window.addEventListener('resize', topH);
+drawPhase(); topH();
+show((DAYS[new Date().getDay()-1] || DAYS[0]).id);
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>
