@@ -36,7 +36,6 @@
   .sub{color:var(--muted);margin:0 0 12px;}
   .h2sub{color:var(--muted);margin:0 0 10px;font-size:17px;}
   .hint{background:var(--soft);border-radius:12px;padding:12px 14px;margin:0 0 12px;}
-  .hint[hidden]{display:none;}
   .hint button{margin-top:10px;}
   .now-sticky{position:sticky;top:var(--topbar-h,110px);z-index:9;background:var(--bg);padding:6px 0 10px;}
   .now{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 14px;}
@@ -78,6 +77,8 @@
   .pics figure{margin:0;flex:1 1 0;max-width:210px;background:var(--bg);border-radius:12px;padding:6px;}
   .pics svg{width:100%;display:block;}
   .pics figcaption{text-align:center;color:var(--muted);font-size:16px;}
+  .idea{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+  .idea svg{width:92px;flex:0 0 auto;background:var(--bg);border-radius:12px;padding:4px;}
   .cues{margin:0;padding-left:22px;} .cues li{margin-bottom:4px;}
   .swap{border:none;background:none;color:var(--main);font-weight:700;font-size:18px;padding:0;min-height:44px;text-decoration:underline;}
   .last{color:var(--muted);font-size:16px;margin-top:4px;}
@@ -105,7 +106,6 @@
     <div class="brand"><b>Morgenkraft</b><button class="phase-btn" id="phase-btn" aria-haspopup="dialog"></button></div>
     <nav class="tabs" id="tabs"></nav>
   </header>
-  <div class="hint" id="install" style="margin:14px 16px 0" hidden>Morgenkraft als App auf den Startbildschirm legen?<br><button class="btn main" id="install-btn">Installieren</button></div>
   <main id="content"></main>
 </div>
 <div class="backdrop" id="sheet" hidden><div class="sheet" role="dialog" aria-label="Phase wählen">
@@ -115,7 +115,7 @@
 
 <script>
 // ---------- Zeiten in Sekunden ----------
-var T = { a:45, b:60, change:15, rest:30, rebuild:45, blockRest:60, hold:20, holdRest:10 };
+var T = { a:45, b:60, change:15, rest:30, rebuild:45, blockRest:60, plank:60, crunch:45, stretch:120, stretchBeep:30 };
 
 var PHASES = [
   { name:'Phase 1', weeks:'Woche 1–2', rounds:2, text:'2 Runden. Anstrengung 5–6 von 10.', impact:'fersen' },
@@ -200,9 +200,14 @@ var PICS = {
   spruenge:[
     {h:[53,23],t:[[50,35],[43,59]],l:[[[43,59],[58,74],[50,92],[58,92]]],a:[[[50,35],[42,48],[34,54]]]},
     {h:[50,6],t:[[50,19],[50,45]],l:[[[50,45],[53,63],[50,80],[57,86]]],a:[[[50,19],[60,30],[70,28]]],p:C('M40 93V87M50 93V89M60 93V87')}],
+  hueftbeuger:[{h:[49,28],t:[[49,41],[46,67]],l:[[[46,67],[67,69],[66,92],[74,92]],[[46,67],[37,91],[17,92]]],a:[[[49,41],[59,54],[66,65]]]}],
+  brustauf:[{h:[50,8],t:[[50,21],[50,48]],l:[[[50,48],[45,68],[45,88]],[[50,48],[55,68],[55,88]]],a:[[[50,22],[30,22],[11,20]],[[50,22],[70,22],[89,20]]],p:'<path class="s" d="M28 -5H72V95H28Z"/>',nofloor:1}],
+  beinrueck:[{h:[13,86],t:[[25,89],[50,89]],l:[[[50,89],[57,65],[63,41]],[[50,89],[67,68],[74,92],[82,92]]],a:[[[25,89],[40,77],[56,67]]]}],
+  wade:[{h:[63,23],t:[[58,35],[48,59]],l:[[[48,59],[65,72],[57,92],[65,92]],[[48,59],[34,75],[20,92],[28,92]]],a:[[[58,35],[72,38],[86,34]]],p:L('M90 -5V94')}],
   marsch:[{h:[50,15],t:[[50,28],[50,54]],l:[LEG,[[50,54],[67,58],[64,77],[72,77]]],a:[[[50,28],[42,42],[54,46]],[[50,28],[60,40],[68,30]]]}],
   schulter:[{h:[50,15],t:[[50,28],[50,54]],l:[[[50,54],[46,73],[45,92]],[[50,54],[54,73],[55,92]]],a:[[[50,29],[38,42],[37,56]],[[50,29],[62,42],[63,56]]],p:C('M24 30A8 8 0 1 1 32 38M36 34L31 38L35 42M76 30A8 8 0 1 0 68 38M64 34L69 38L65 42')}]
 };
+PICS.dehnen = PICS.hueftbeuger;
 PICS.fersen = [PICS.fersenheben[1], PICS.fersenheben[0]];
 
 function pts(a){ return a.map(function(p){ return p.join(','); }).join(' '); }
@@ -233,8 +238,11 @@ var EX = {
   liegestuetz:{n:'Liegestütz an der Arbeitsplatte', reps:['8–10×','10–15×','8–10×, Füße weiter weg'], c:['Körper bleibt eine gerade Linie.','Brust zur Kante, Ellbogen schräg nach hinten.','Rutschfeste Schuhe tragen.']},
   bruecke:{n:'Schulterbrücke', reps:['12×','12–15×','8–10×, langsam'], c:['Rückenlage auf der Matte, Füße aufgestellt.','Fersen drücken, Becken heben.','Oben 2 Sekunden halten.']},
   fersenheben:{n:'Fersenheben', reps:'15×', c:['Festhalten, hoch auf die Zehenballen.','Langsam wieder absenken.']},
-  stuetz:{n:'Unterarmstütz', reps:'2 × 20 Sekunden', c:['Ellbogen unter den Schultern.','Körper gerade, Bauch fest, weiteratmen.','Zu schwer? Knie ablegen.']},
-  crunch:{n:'Leichte Crunches', reps:'2 × 20 Sekunden, etwa 5×', kg:true, c:['Wenig Gewicht, langsam bewegen.','Nur ein kleines Stück nach vorn.','Rücken nicht stark einrollen.']},
+  stuetz:{n:'Unterarmstütz', reps:'2 × 1 Minute, dazwischen Dehnen', c:['Ellbogen unter den Schultern, Bauch fest.','Ruhig weiteratmen.','Sinkt der Rücken durch? Knie ablegen.']},
+  dehnen:{n:'Dehnen nach Wahl', reps:'2 Minuten, Signal alle 30 Sekunden', c:['Such dir aus, was dir heute guttut.','Leichter Zug, kein Schmerz, ruhig atmen.','Nicht mit rundem Rücken zu den Zehen beugen.'],
+    ideas:[['hueftbeuger','Hüftbeuger','Becken nach vorn schieben, dann Seite wechseln.'],['brustauf','Brust öffnen','Auf dem Rücken liegen, Arme zur Seite ablegen.'],
+      ['beinrueck','Beinrückseite','Im Liegen ein Bein heranholen, dann wechseln.'],['wade','Wade','An der Wand, hintere Ferse bleibt am Boden.']]},
+  crunch:{n:'Leichte Crunches', reps:'1 × 10, langsam', kg:true, c:['Wenig Gewicht, langsam bewegen.','Nur ein kleines Stück nach vorn.','Rücken nicht stark einrollen.']},
   linie:{n:'Auf einer Linie gehen', reps:'40 Sekunden', c:['Ferse direkt an die Zehen setzen.','Wand in Reichweite, Blick nach vorn.']},
   einbein:{n:'Einbeinstand mit Kopfdrehen', reps:'20 Sekunden je Seite', half:1, c:['Halt in Reichweite.','Kopf langsam nach links und rechts drehen.']},
   vierfuessler:{n:'Vierfüßler, Arm und Bein strecken', reps:'40 Sekunden im Wechsel', c:['Arm und Gegenbein lang strecken.','Becken bleibt ruhig.']},
@@ -270,7 +278,7 @@ function mmss(s){ return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); 
 function iso(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
 function fromIso(s){ var p = s.split('-'); return new Date(+p[0], p[1]-1, +p[2]); }
 function monday(d){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay()+6)%7); return x; }
-function reps(id){ var r = EX[id].reps; return Array.isArray(r) ? r[S.phase] : r; }
+function reps(id){ if(id==='stuetz' && S.core==='crunch') return '1 Minute'; var r = EX[id].reps; return Array.isArray(r) ? r[S.phase] : r; }
 function posesOf(id){ return PICS[EX[id].pic || id]; }
 function weekNo(){
   if(!S.log.length) return 1;
@@ -354,10 +362,14 @@ function buildSteps(day){
   });
   pause('change', 'Wechsel', T.change, 'fersenheben');
   work('fersenheben', T.a);
-  pause('change', 'Wechsel', T.change + (S.core==='crunch' ? 15 : 0), S.core);
-  st.push({k:'work', id:S.core, dur:T.hold, note:'1 von 2'});
-  pause('rest', 'Kurze Pause', T.holdRest, S.core);
-  st.push({k:'work', id:S.core, dur:T.hold, note:'2 von 2'});
+  // Rumpf, Dehnen, Rumpf. Crunches ersetzen nur den ersten Unterarmstütz.
+  var cr = S.core==='crunch';
+  pause('change', cr ? 'Umbauen' : 'Wechsel', cr ? 30 : T.change, S.core);
+  st.push({k:'work', id:S.core, dur:cr ? T.crunch : T.plank, note:cr ? reps('crunch') : '1 Minute · 1 von 2'});
+  pause('change', 'Wechsel', T.change, 'dehnen');
+  st.push({k:'work', id:'dehnen', dur:T.stretch, beep:T.stretchBeep, note:'Such dir aus, was guttut'});
+  pause('change', 'Wechsel', T.change, 'stuetz');
+  st.push({k:'work', id:'stuetz', dur:T.plank, note:cr ? '1 Minute' : '1 Minute · 2 von 2'});
   return st;
 }
 
@@ -402,6 +414,8 @@ function tick(){
   if(left === tm.left) return;
   tm.left = left;
   if(left <= 0){ go(1); return; }
+  var every = tm.steps[tm.i].beep;
+  if(every && left % every === 0){ beep(740, 160); buzz(120); }
   if(left <= 3 && tm.steps[tm.i].k !== 'work') beep(660, 90);
   drawNow();
 }
@@ -472,8 +486,8 @@ function exHtml(id, extra){
   var e = EX[id], ps = posesOf(id);
   return '<li class="ex" data-id="'+id+'"><div class="ex-top"><div class="ex-main"><div class="ex-name">'+esc(e.n)+'</div><div class="ex-reps">'+esc(reps(id))+'</div></div>' +
     (e.kg ? kgField(id) : '') + '</div>' + (e.kg ? '<div data-advice="'+id+'">'+adviceHtml(id)+'</div>' : '') +
-    '<details><summary>So geht’s</summary><div class="pics">' + ps.map(function(p,i){
-      return '<figure>'+pic(p)+(ps.length>1?'<figcaption>'+(i+1)+'</figcaption>':'')+'</figure>'; }).join('') + '</div>' +
+    '<details><summary>'+(e.ideas ? 'Vorschläge' : 'So geht’s')+'</summary>' + (e.ideas ? '<div class="ideas">' + e.ideas.map(function(d){ return '<div class="idea">'+pic(PICS[d[0]][0])+'<div><b>'+d[1]+'</b><br>'+d[2]+'</div></div>'; }).join('') : '<div class="pics">' + ps.map(function(p,i){
+      return '<figure>'+pic(p)+(ps.length>1?'<figcaption>'+(i+1)+'</figcaption>':'')+'</figure>'; }).join('')) + '</div>' +
     '<ul class="cues">'+e.c.map(function(c){ return '<li>'+esc(c)+'</li>'; }).join('')+'</ul></details>' + (extra||'') + '</li>';
 }
 function listHtml(title, sub, ids, extra){
@@ -492,7 +506,7 @@ function showDay(id){
     h += listHtml('Übungen','2 Runden, je 40 Sekunden',day.bal) + listHtml('Knochenreiz','Zum Schluss, mit kleinen Pausen',[P.impact]);
   } else {
     h += listHtml('Block 1', day.p1+' · beide im Wechsel', day.b1) + listHtml('Block 2', day.p2+' · nacheinander', day.b2);
-    h += listHtml('Abschluss','Waden und Rumpf',['fersenheben']) + '<ul class="list" style="margin-top:10px">'+exHtml(S.core,'<button class="swap" id="swap">Tauschen gegen '+(S.core==='stuetz'?'leichte Crunches':'Unterarmstütz')+'</button>')+'</ul>';
+    h += listHtml('Abschluss','Waden, Rumpf und Dehnen',['fersenheben']) + '<ul class="list" style="margin-top:10px">'+exHtml(S.core,'<button class="swap" id="swap">Tauschen gegen '+(S.core==='stuetz'?'leichte Crunches':'Unterarmstütz')+'</button>')+exHtml('dehnen')+(S.core==='crunch'?exHtml('stuetz'):'')+'</ul>';
     h += '<h2>Wann mehr Gewicht?</h2><p>Tippe nach dem Training an, wie schwer es war. Nach zweimal „leicht“ schlägt die App die nächste Stufe vor. Du entscheidest.</p>';
   }
   h += '<h2>Bitte stoppen</h2><p>Bei Schmerz, Schwindel oder wenn sich ein Arm schwer oder dick anfühlt. Vorher etwas trinken, langsam aufstehen, weiteratmen.</p>';
@@ -540,16 +554,6 @@ function openSheet(){
 }
 function closeSheet(){ el('sheet').hidden = true; }
 function drawPhase(){ el('phase-btn').textContent = PHASES[S.phase].name + ' ▾'; }
-
-// ---------- Installieren ----------
-// Chrome meldet selbst, wenn die App installierbar ist. Nur dann erscheint der Knopf.
-var installEvent = null;
-window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); installEvent = e; el('install').hidden = false; });
-window.addEventListener('appinstalled', function(){ installEvent = null; el('install').hidden = true; });
-el('install-btn').onclick = function(){
-  if(!installEvent) return;
-  installEvent.prompt(); installEvent = null; el('install').hidden = true;
-};
 
 // ---------- Start ----------
 el('tabs').innerHTML = DAYS.map(function(d){ return '<button class="tab" data-t="'+d.id+'" aria-label="'+d.name+'">'+d.tab+'</button>'; }).join('') + '<button class="tab wide" data-t="log">Verlauf</button>';
